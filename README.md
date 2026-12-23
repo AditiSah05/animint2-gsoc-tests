@@ -1,7 +1,5 @@
 # GSoC 2027 `animint2` Test Solutions
 
-**Candidate:** Aditi Sah  
-**GitHub:** [@AditiSah05](https://github.com/AditiSah05)
 
 This repository contains my completed test solutions for **Google Summer of Code 2027** with the **`animint2`** R package.
 
