@@ -32,3 +32,13 @@ Warning messages:
 Error in animint2dir(viz, out.dir = tempfile(), open.browser = FALSE) : 
   list items must be ggplots or option lists, problem: overview
 ```
+
+---
+
+# animint2 GSoC 2027 – Medium Test
+
+Interactive root-finding visualization of the Bisection Method built with `animint2`.
+
+## Links
+- **Live Visualization:** https://AditiSah05.github.io/bisection-method-viz/
+- **Source Code:** [medium-test.R](./medium-test.R)
