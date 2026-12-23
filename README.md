@@ -44,7 +44,7 @@ Interactive root-finding visualization of the Bisection Method built with `animi
 - **Source Code:** [medium/medium-test.R](./medium/medium-test.R)
 
 ### Additional Medium Visualizations (`medium/`)
-- [medium/bisection_method.R](./medium/bisection_method.R)
+- [medium/bisection_method.R](./medium/bisection_method.R) — [Live Visualization](https://AditiSah05.github.io/bisection-method-viz/)
 - [medium/simple_random_sampling.R](./medium/simple_random_sampling.R)
 - [medium/kmeans_clustering.R](./medium/kmeans_clustering.R)
 - [medium/brownian_motion.R](./medium/brownian_motion.R) — [Live Visualization](https://AditiSah05.github.io/brownian-motion-viz/)
