@@ -1,75 +1,135 @@
 library(animint2)
 
-set.seed(42)
-pop_nrow <- 8
-pop_ncol <- 8
-pop_n <- pop_nrow * pop_ncol
-sample_size <- 10
-n_iter <- 15
+set.seed(123)
 
-# Population grid with random values
-pop <- expand.grid(x = 1:pop_ncol, y = 1:pop_nrow)
-pop$id <- seq_len(pop_n)
-pop$val <- rnorm(pop_n, mean = 50, sd = 10)
-true_mean <- mean(pop$val)
+# 1. Create a 10x10 population grid with values
+grid_size <- 10
+pop <- expand.grid(x = 1:grid_size, y = 1:grid_size)
+pop$id <- seq_len(nrow(pop))
+pop$value <- rnorm(nrow(pop), mean = 50, sd = 12)
+pop_mean <- mean(pop$value)
 
-# Draw simple random samples for each iteration
-grid_list <- list()
+n_samples <- 20
+sample_size <- 15
+
+pop_list <- list()
 summary_list <- list()
+cum_means <- numeric(n_samples)
 
-for (i in 1:n_iter) {
-  picked <- sample(pop$id, size = sample_size, replace = FALSE)
-  df_i <- pop
-  df_i$iter <- i
-  df_i$status <- ifelse(df_i$id %in% picked, "sampled", "not sampled")
-  grid_list[[i]] <- df_i
+for (s in 1:n_samples) {
+  picked <- sample(pop$id, sample_size, replace = FALSE)
+  df_s <- pop
+  df_s$selected <- ifelse(df_s$id %in% picked, "Selected", "Not selected")
+  df_s$sample <- s
+  pop_list[[s]] <- df_s
 
-  summary_list[[i]] <- data.frame(
-    iter = i,
-    sample_mean = mean(df_i$val[df_i$status == "sampled"])
+  s_mean <- mean(pop$value[picked])
+  cum_means[s] <- mean(c(
+    if (s == 1) numeric(0) else sapply(summary_list, function(z) z$sample_mean),
+    s_mean
+  ))
+
+  summary_list[[s]] <- data.frame(
+    sample = s,
+    sample_mean = s_mean,
+    cum_mean = cum_means[s],
+    pop_mean = pop_mean
   )
 }
 
-grid_df <- do.call(rbind, grid_list)
+pop_df <- do.call(rbind, pop_list)
 sum_df <- do.call(rbind, summary_list)
 
-p_grid <- ggplot() +
-  geom_point(
-    data = grid_df,
-    aes(x = x, y = y, color = status, size = status),
-    showSelected = "iter"
+# Plot 1: 10x10 population grid with highlighted random sample & live readout
+p_pop <- ggplot() +
+  geom_tile(
+    data = pop_df,
+    aes(x = x, y = y, fill = selected),
+    color = "#FFFFFF",
+    size = 0.6,
+    showSelected = "sample"
   ) +
-  scale_color_manual(values = c("sampled" = "#047857", "not sampled" = "#D4D4D8")) +
-  scale_size_manual(values = c("sampled" = 6, "not sampled" = 4)) +
-  labs(title = "Simple random sample (n = 10)", x = "Column", y = "Row") +
+  geom_text(
+    data = sum_df,
+    aes(
+      x = 0.6, y = 10.9,
+      label = sprintf(
+        "Sample %d  |  mean = %.2f  |  pop mean = %.2f",
+        sample, sample_mean, pop_mean
+      )
+    ),
+    hjust = 0,
+    color = "#18181B",
+    size = 4.5,
+    showSelected = "sample"
+  ) +
+  scale_fill_manual(values = c("Selected" = "#047857", "Not selected" = "#E4E4E7")) +
+  scale_x_continuous(breaks = 1:10) +
+  scale_y_continuous(breaks = 1:10, limits = c(0.4, 11.4)) +
+  labs(title = "Simple random sampling (n = 15 from N = 100)", x = "Column", y = "Row") +
   theme_bw()
 
-p_mean <- ggplot() +
-  geom_hline(yintercept = true_mean, linetype = "dashed", color = "#52525B") +
+# Plot 2: Sample mean by draw vs true population mean
+p_means <- ggplot() +
+  geom_hline(yintercept = pop_mean, linetype = "dashed", color = "#52525B") +
   geom_tallrect(
     data = sum_df,
-    aes(xmin = iter - 0.4, xmax = iter + 0.4),
+    aes(xmin = sample - 0.4, xmax = sample + 0.4),
     alpha = 0.2,
-    clickSelects = "iter"
+    clickSelects = "sample"
   ) +
-  geom_line(data = sum_df, aes(x = iter, y = sample_mean), color = "#18181B") +
+  geom_ribbon(
+    data = sum_df,
+    aes(x = sample, ymin = pmin(sample_mean, pop_mean), ymax = pmax(sample_mean, pop_mean)),
+    fill = "#047857",
+    alpha = 0.15
+  ) +
+  geom_line(data = sum_df, aes(x = sample, y = sample_mean), color = "#18181B", size = 0.8) +
   geom_point(
     data = sum_df,
-    aes(x = iter, y = sample_mean),
+    aes(x = sample, y = sample_mean),
     color = "#047857",
     size = 3,
-    clickSelects = "iter"
+    clickSelects = "sample"
   ) +
-  scale_x_continuous(breaks = 1:n_iter) +
-  labs(title = "Sample mean by iteration", x = "Iteration", y = "Sample mean") +
+  scale_x_continuous(breaks = seq(1, n_samples, by = 2)) +
+  labs(title = "Sample mean by draw", x = "Sample #", y = "Sample mean") +
+  theme_bw()
+
+# Plot 3: Cumulative running mean converging to population mean
+p_cum <- ggplot() +
+  geom_hline(yintercept = pop_mean, linetype = "dashed", color = "#52525B") +
+  geom_tallrect(
+    data = sum_df,
+    aes(xmin = sample - 0.4, xmax = sample + 0.4),
+    alpha = 0.2,
+    clickSelects = "sample"
+  ) +
+  geom_ribbon(
+    data = sum_df,
+    aes(x = sample, ymin = pmin(cum_mean, pop_mean), ymax = pmax(cum_mean, pop_mean)),
+    fill = "#047857",
+    alpha = 0.15
+  ) +
+  geom_line(data = sum_df, aes(x = sample, y = cum_mean), color = "#047857", size = 0.8) +
+  geom_point(
+    data = sum_df,
+    aes(x = sample, y = cum_mean),
+    color = "#18181B",
+    size = 3,
+    clickSelects = "sample"
+  ) +
+  scale_x_continuous(breaks = seq(1, n_samples, by = 2)) +
+  labs(title = "Cumulative mean converging to pop mean", x = "Sample #", y = "Cumulative mean") +
   theme_bw()
 
 viz <- animint(
-  grid = p_grid,
-  mean = p_mean,
+  population = p_pop,
+  means = p_means,
+  cumulative = p_cum,
   title = "Simple Random Sampling",
-  time = list(variable = "iter", ms = 1000),
-  source = "https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/simple_random_sampling.R"
+  time = list(variable = "sample", ms = 700),
+  source = "https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/medium/simple_random_sampling.R"
 )
 
 animint2dir(viz, out.dir = "srs-viz", open.browser = TRUE)
