@@ -1,18 +1,13 @@
-# animint2 GSoC 2027 – Easy Test
+# GSoC 2027 Test Solutions — animint2
 
-Interactive data visualization built with `animint2` tracking 6-week strength training progression (estimated 1RM via the Epley formula) across Bench Press, Barbell Squat, and Deadlift.
+This repository consolidates all of my GSoC 2027 test solutions for the **`animint2`** project. Each solution is written in R and deployed as an interactive visualization in its own GitHub Pages repository.
 
-## Links
-- **Live Visualization:** https://AditiSah05.github.io/animint2-easy-viz/
-- **Source Code:** [easy-test.R](./easy-test.R)
+## Solutions
 
-## Interactivity
-- Clicking any point on the 6-week trend chart (`clickSelects = "week"`) filters the bar chart (`showSelected = "week"`) to show the estimated 1RM for that specific week.
-- Styled with a custom Forest Emerald (`#047857`) and Zinc (`#18181B`) palette.
-
-## `ggplot2` and `animint2` Conflict Error
-
-When `animint2` is loaded first and `ggplot2` is loaded second in the same R session, `ggplot2` masks `animint2`'s `ggplot()` and `geom_*()` functions, causing warnings and an error when compiling the interactive visualization:
+### 1. Easy Test Solution
+- **Gym Workout e1RM Progression:** [Animation](https://aditisah05.github.io/animint2-easy-viz/)
+- **Source Code:** [easy-test.R](https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/easy-test.R)
+- **`ggplot2` vs. `animint2` conflict demonstration:** When `animint2` is loaded alongside `ggplot2` in the same R session, `ggplot2` masks `animint2`'s functions, causing warnings and an error when compiling the interactive visualization:
 
 ```text
 Registered S3 methods overwritten by 'ggplot2':
@@ -33,18 +28,24 @@ Error in animint2dir(viz, out.dir = tempfile(), open.browser = FALSE) :
   list items must be ggplots or option lists, problem: overview
 ```
 
----
+### 2. Medium Test Solutions
+- **Bisection Method**
+  - **Demo:** [Animation](https://aditisah05.github.io/bisection-method-viz/)
+  - **Source Code:** [bisection_method.R](https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/medium/bisection_method.R)
+- **Simple Random Sampling**
+  - **Demo:** [Animation](https://aditisah05.github.io/simple-random-sampling-viz/)
+  - **Source Code:** [simple_random_sampling.R](https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/medium/simple_random_sampling.R)
+- **K-Means Clustering**
+  - **Demo:** [Animation](https://aditisah05.github.io/kmeans-clustering-viz/)
+  - **Source Code:** [kmeans_clustering.R](https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/medium/kmeans_clustering.R)
+- **Brownian Motion**
+  - **Demo:** [Animation](https://aditisah05.github.io/brownian-motion-viz/)
+  - **Source Code:** [brownian_motion.R](https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/medium/brownian_motion.R)
 
-# animint2 GSoC 2027 – Medium Test
+### 3. Medium-Hard Test Solution
+- **Gallery:** Pending
+- **Source Code:** Pending
 
-Interactive root-finding visualization of the Bisection Method built with `animint2`.
-
-## Links
-- **Live Visualization:** https://AditiSah05.github.io/bisection-method-viz/
-- **Source Code:** [medium/medium-test.R](./medium/medium-test.R)
-
-### Additional Medium Visualizations (`medium/`)
-- [medium/bisection_method.R](./medium/bisection_method.R) — [Live Visualization](https://AditiSah05.github.io/bisection-method-viz/)
-- [medium/simple_random_sampling.R](./medium/simple_random_sampling.R) — [Live Visualization](https://AditiSah05.github.io/simple-random-sampling-viz/)
-- [medium/kmeans_clustering.R](./medium/kmeans_clustering.R) — [Live Visualization](https://AditiSah05.github.io/kmeans-clustering-viz/)
-- [medium/brownian_motion.R](./medium/brownian_motion.R) — [Live Visualization](https://AditiSah05.github.io/brownian-motion-viz/)
+### 4. Hard Test Solution
+- **Video Demonstration:** Pending
+- **Pull Request:** Pending
