@@ -43,8 +43,8 @@ Error in animint2dir(viz, out.dir = tempfile(), open.browser = FALSE) :
   - **Source Code:** [brownian_motion.R](https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/medium/brownian_motion.R)
 
 ### 3. Medium-Hard Test Solution
-- **Gallery:** Pending
-- **Source Code:** Pending
+- **Gallery:** [animint2 Gallery](https://aditisah05.github.io/animint2-gallery/)
+- **Source Code:** [animint2-gallery](https://github.com/AditiSah05/animint2-gallery)
 
 ### 4. Hard Test Solution
 - **Video Demonstration:** Pending
