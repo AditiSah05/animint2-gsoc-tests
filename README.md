@@ -5,7 +5,7 @@ This repository consolidates all of my GSoC 2027 test solutions for the **`animi
 ## Solutions
 
 ### 1. Easy Test Solution
-- **Gym Workout e1RM Progression:** [Animation](https://aditisah05.github.io/animint2-easy-viz/)
+- **Gym Workout e1RM Progression:** [Animation](https://aditisah05.github.io/gym-e1rm-viz/)
 - **Source Code:** [easy-test.R](https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/easy-test.R)
 - **`ggplot2` vs. `animint2` conflict demonstration:** When `animint2` is loaded alongside `ggplot2` in the same R session, `ggplot2` masks `animint2`'s functions, causing warnings and an error when compiling the interactive visualization:
 

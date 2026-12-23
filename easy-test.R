@@ -1,75 +1,117 @@
 library(animint2)
 
-workouts <- data.frame(
+# Sample 6-week strength progression data (Estimated 1RM in kg)
+df <- data.frame(
   week = rep(1:6, times = 3),
-  exercise = rep(c("Bench Press", "Barbell Squat", "Deadlift"), each = 6),
-  weight_kg = c(
-    50, 52.5, 52.5, 55, 57.5, 60,
-    70, 75, 77.5, 80, 82.5, 85,
-    90, 95, 100, 102.5, 105, 110
+  exercise = factor(
+    rep(c("Barbell Squat", "Bench Press", "Deadlift"), each = 6),
+    levels = c("Barbell Squat", "Bench Press", "Deadlift")
   ),
-  reps = c(
-    8, 8, 9, 8, 6, 8,
-    8, 8, 7, 8, 6, 8,
-    5, 5, 5, 5, 6, 5
+  e1rm = c(
+    # Barbell Squat
+    89, 95, 96, 102, 99, 108,
+    # Bench Press
+    63, 66, 68, 70, 69, 76,
+    # Deadlift
+    105, 111, 117, 120, 127, 130
   )
 )
 
-workouts$e1rm <- round(workouts$weight_kg * (1 + workouts$reps / 30), 1)
+# Compute % gain from Week 1 for each exercise
+base_vals <- tapply(df$e1rm, df$exercise, function(x) x[1])
+df$baseline <- as.numeric(base_vals[df$exercise])
+df$pct_gain <- ((df$e1rm - df$baseline) / df$baseline) * 100
 
-p_overview <- ggplot() +
+# Week selector data for geom_tallrect
+weeks_df <- data.frame(week = 1:6)
+
+# Consistent Forest Emerald + Zinc palette
+ex_palette <- c(
+  "Barbell Squat" = "#18181B",
+  "Bench Press"   = "#047857",
+  "Deadlift"      = "#52525B"
+)
+
+# Plot 1: Estimated 1RM by Exercise for the selected week
+p_bar <- ggplot() +
   geom_bar(
-    data = workouts,
+    data = df,
     aes(x = exercise, y = e1rm, fill = exercise),
     stat = "identity",
     position = "identity",
+    color = "#18181B",
+    width = 0.65,
     showSelected = "week"
   ) +
-  scale_fill_manual(
-    values = c(
-      "Bench Press" = "#047857",
-      "Barbell Squat" = "#18181B",
-      "Deadlift" = "#52525B"
-    )
+  geom_text(
+    data = df,
+    aes(x = exercise, y = e1rm + 5, label = sprintf("%.0f kg", e1rm)),
+    size = 3.8,
+    color = "#18181B",
+    showSelected = "week"
   ) +
-  labs(
-    title = "Estimated 1RM by Exercise (Selected Week)",
-    x = "Exercise",
-    y = "Estimated 1RM (kg)"
-  ) +
+  scale_fill_manual(values = ex_palette) +
+  scale_y_continuous(limits = c(0, 145)) +
+  labs(title = "Estimated 1RM (Selected Week)", x = "Exercise", y = "Estimated 1RM (kg)") +
   theme_bw()
 
-p_trend <- ggplot() +
-  geom_line(
-    data = workouts,
-    aes(x = week, y = e1rm, color = exercise, group = exercise)
-  ) +
-  geom_point(
-    data = workouts,
-    aes(x = week, y = e1rm, color = exercise, tooltip = paste0(exercise, " | Week ", week, ": ", e1rm, " kg")),
-    size = 4,
+# Plot 2: 6-Week e1RM Progression with clickable tallrect selector
+p_line <- ggplot() +
+  geom_tallrect(
+    data = weeks_df,
+    aes(xmin = week - 0.35, xmax = week + 0.35),
+    alpha = 0.2,
     clickSelects = "week"
   ) +
-  scale_color_manual(
-    values = c(
-      "Bench Press" = "#047857",
-      "Barbell Squat" = "#18181B",
-      "Deadlift" = "#52525B"
-    )
+  geom_line(
+    data = df,
+    aes(x = week, y = e1rm, color = exercise, group = exercise),
+    size = 0.9
   ) +
+  geom_point(
+    data = df,
+    aes(x = week, y = e1rm, color = exercise),
+    size = 3,
+    clickSelects = "week"
+  ) +
+  scale_color_manual(values = ex_palette) +
   scale_x_continuous(breaks = 1:6) +
-  labs(
-    title = "6-Week Progression (Click a Point to Filter Week)",
-    x = "Training Week",
-    y = "Estimated 1RM (kg)"
+  labs(title = "6-Week e1RM Progression", x = "Training Week", y = "Estimated 1RM (kg)") +
+  theme_bw()
+
+# Plot 3: % Gain from Week 1
+p_gain <- ggplot() +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#A1A1AA") +
+  geom_tallrect(
+    data = weeks_df,
+    aes(xmin = week - 0.35, xmax = week + 0.35),
+    alpha = 0.2,
+    clickSelects = "week"
   ) +
+  geom_line(
+    data = df,
+    aes(x = week, y = pct_gain, color = exercise, group = exercise),
+    size = 0.9
+  ) +
+  geom_point(
+    data = df,
+    aes(x = week, y = pct_gain, color = exercise),
+    size = 3,
+    clickSelects = "week"
+  ) +
+  scale_color_manual(values = ex_palette) +
+  scale_x_continuous(breaks = 1:6) +
+  labs(title = "Strength Gain vs. Week 1 (%)", x = "Training Week", y = "Gain (%)") +
   theme_bw()
 
 viz <- animint(
-  overview = p_overview,
-  trend = p_trend,
+  bar = p_bar,
+  progression = p_line,
+  gain = p_gain,
   title = "Gym Workout e1RM Progression",
+  time = list(variable = "week", ms = 1000),
   source = "https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/easy-test.R"
 )
 
-animint2dir(viz, out.dir = "my-viz", open.browser = TRUE)
+animint2dir(viz, out.dir = "gym-viz", open.browser = TRUE)
+# animint2pages(viz, "gym-e1rm-viz")
