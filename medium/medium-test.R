@@ -74,7 +74,7 @@ viz <- animint(
   error = p2,
   title = "Bisection Method",
   time = list(variable = "iter", ms = 1000),
-  source = "https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/medium-test.R"
+  source = "https://github.com/AditiSah05/animint2-gsoc-tests/blob/main/medium/medium-test.R"
 )
 
 animint2dir(viz, out.dir = "medium-viz", open.browser = TRUE)
