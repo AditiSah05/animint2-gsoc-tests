@@ -1,5 +1,7 @@
 # GSoC 2027 `animint2` Test Solutions
 
+**Candidate:** Aditi Sah  
+**GitHub:** [@AditiSah05](https://github.com/AditiSah05)
 
 This repository contains my completed test solutions for **Google Summer of Code 2027** with the **`animint2`** R package.
 
@@ -40,5 +42,5 @@ All four Medium visualizations are ported from the R `animation` package into co
 ---
 
 ### 4. Hard Test Solution
-- **Pull Request:** [animint/animint2#359](https://github.com/animint/animint2/pull/359) — Validate `github_repo` characters in `animint2pages()`
+- **Pull Request:** *(Pending)*
 - **Video Demo:** *(Pending)*
