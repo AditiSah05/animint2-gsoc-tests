@@ -40,5 +40,5 @@ All four Medium visualizations are ported from the R `animation` package into co
 ---
 
 ### 4. Hard Test Solution
-- **Pull Request:** *(Pending)*
+- **Pull Request:** [animint/animint2#359](https://github.com/animint/animint2/pull/359) — Validate `github_repo` characters in `animint2pages()`
 - **Video Demo:** *(Pending)*
